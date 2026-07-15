@@ -1,0 +1,17 @@
+1. Nguyên nhân lỗi
+Chi tiết lớp học: API GET /classrooms/{classroom_id} lấy toàn bộ sinh viên (.all()) mà không lọc theo classroom_id -> hiển thị sai dữ liệu
+Chuyển lớp – lớp đích không tồn tại: Không kiểm tra target_classroom is None -> gây lỗi hệ thống thay vì trả về 404
+Chuyển lớp – sức chứa: Điều kiện kiểm tra là current_count > capacity thay vì >= -> vẫn cho phép thêm khi lớp đã đủ
+Chuyển lớp – trạng thái lớp đích: Không kiểm tra status của lớp đích -> vẫn cho phép chuyển vào lớp CLOSED
+Chuyển lớp – sinh viên không tồn tại: Không kiểm tra student is None -> gây lỗi hệ thống thay vì trả về 404
+
+2. Cách sửa
+Thêm điều kiện lọc Student.classroom_id == classroom_id trong API lấy chi tiết lớp học
+Trong API chuyển lớp:
+Kiểm tra sinh viên tồn tại -> nếu không thì 404
+Kiểm tra lớp đích tồn tại -> nếu không thì 404
+Kiểm tra trạng thái lớp đích -> nếu CLOSED thì 400
+Kiểm tra sức chứa bằng >=
+Sau đó mới cập nhật classroom_id và commit
+
+3. Code đã sửa ở file main.py
